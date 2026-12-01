@@ -1,0 +1,54 @@
+name: Homebrew CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formulae:
+    name: Formulae (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Tap the checked-out revision
+        run: |
+          brew tap kyrboforge/tap
+          tap_dir="$(brew --repository kyrboforge/tap)"
+          git -C "$tap_dir" fetch "$GITHUB_WORKSPACE" HEAD
+          git -C "$tap_dir" checkout --detach FETCH_HEAD
+          brew trust --formula kyrboforge/tap/binloom
+          brew trust --formula kyrboforge/tap/aoc-toolkit
+
+      - name: Check style and audit formulae
+        run: |
+          brew style kyrboforge/tap
+          brew audit kyrboforge/tap/binloom kyrboforge/tap/aoc-toolkit
+
+      - name: Install and test formulae
+        run: |
+          brew install kyrboforge/tap/binloom kyrboforge/tap/aoc-toolkit
+          brew test kyrboforge/tap/binloom kyrboforge/tap/aoc-toolkit
