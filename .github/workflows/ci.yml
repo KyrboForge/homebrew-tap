@@ -30,16 +30,15 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ANALYTICS: "1"
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
-          persist-credentials: false
-
-      - name: Tap the checked-out revision
+      - name: Tap the workflow revision
+        env:
+          TAP_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
+          TAP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           brew tap kyrboforge/tap
           tap_dir="$(brew --repository kyrboforge/tap)"
-          git -C "$tap_dir" fetch "$GITHUB_WORKSPACE" HEAD
+          git -C "$tap_dir" -c protocol.version=2 fetch --no-tags origin "$TAP_REF"
+          test "$(git -C "$tap_dir" rev-parse FETCH_HEAD)" = "$TAP_SHA"
           git -C "$tap_dir" checkout --detach FETCH_HEAD
           brew trust --formula kyrboforge/tap/binloom
           brew trust --formula kyrboforge/tap/aoc-toolkit
