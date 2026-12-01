@@ -8,7 +8,6 @@ class Binloom < Formula
     url "https://github.com/KyrboForge/binloom/releases/download/v0.4.0/binloom_macos_x86_64.gz"
     sha256 "ba349957a5b791d2247659ef72cfeb5159c5ff3acb10a6466ece353190b75b97"
   end
-  version "0.4.0"
   license any_of: ["MIT", "Apache-2.0"]
 
   depends_on :macos
