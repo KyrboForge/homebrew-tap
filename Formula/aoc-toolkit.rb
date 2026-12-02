@@ -1,7 +1,6 @@
 class AocToolkit < Formula
   desc "Toolkit for solving Advent of Code problems"
   homepage "https://github.com/KyrboForge/aoc-toolkit"
-  version "0.1.0-alpha.5"
   if Hardware::CPU.arm?
     url "https://github.com/KyrboForge/aoc-toolkit/releases/download/v0.1.0-alpha.5/aoc-toolkit-v0.1.0-alpha.5-aarch64-apple-darwin.tar.gz"
     sha256 "6d968cae95afb227b42fcc12b402c68ba0b652e344a9bb396dee15f0ea60923e"
