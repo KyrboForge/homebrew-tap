@@ -40,18 +40,33 @@ jobs:
           git -C "$tap_dir" -c protocol.version=2 fetch --no-tags origin "$TAP_REF"
           test "$(git -C "$tap_dir" rev-parse FETCH_HEAD)" = "$TAP_SHA"
           git -C "$tap_dir" checkout --detach FETCH_HEAD
-          brew trust --formula kyrboforge/tap/binloom
-          brew trust --formula kyrboforge/tap/aoc-toolkit
+          shopt -s nullglob
+          formula_files=("$tap_dir"/Formula/*.rb)
+          test "${#formula_files[@]}" -gt 0
+          formulae=()
+          for file in "${formula_files[@]}"; do
+            name="${file##*/}"
+            name="${name%.rb}"
+            [[ "$name" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]]
+            formula="kyrboforge/tap/$name"
+            brew trust --formula "$formula"
+            formulae+=("$formula")
+          done
+          echo "FORMULAE=${formulae[*]}" >> "$GITHUB_ENV"
 
       - name: Check style and audit formulae
         run: |
           brew style kyrboforge/tap
-          brew audit kyrboforge/tap/binloom kyrboforge/tap/aoc-toolkit
+          read -r -a formulae <<< "$FORMULAE"
+          test "${#formulae[@]}" -gt 0
+          brew audit "${formulae[@]}"
 
       - name: Install and test formulae
         run: |
-          brew install kyrboforge/tap/binloom kyrboforge/tap/aoc-toolkit
-          brew test kyrboforge/tap/binloom kyrboforge/tap/aoc-toolkit
+          read -r -a formulae <<< "$FORMULAE"
+          test "${#formulae[@]}" -gt 0
+          brew install "${formulae[@]}"
+          brew test "${formulae[@]}"
 
   ci-gate:
     name: CI Gate
@@ -61,6 +76,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@ba26790146e26ad0336fabde564612f489a0757a # main
+      - uses: KyrboForge/actions/ci-gate@abdae9ce498bd77b13c19b090d332f5ceb8529ae # main
         with:
           results: ${{ toJSON(needs) }}
