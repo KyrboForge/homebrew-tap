@@ -6,14 +6,5 @@
   "enabledManagers": [
     "github-actions",
     "renovate-config"
-  ],
-  "packageRules": [
-    {
-      "description": "Require manual merge until a strict required CI Gate is enforced",
-      "matchPackageNames": [
-        "*"
-      ],
-      "automerge": false
-    }
   ]
 }
