@@ -2,3 +2,5 @@ config-variables:
   - AUTO_MERGE_APP_CLIENT_ID
   - AUTO_MERGE_APP_BOT
   - AUTO_MERGE_ACTORS
+
+  - CI_RUNNERS
