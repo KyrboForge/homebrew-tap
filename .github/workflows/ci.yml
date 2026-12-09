@@ -14,7 +14,7 @@ concurrency:
 jobs:
   formulae:
     name: Formulae (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNERS || '{}')[matrix.runner] || matrix.runner }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -28,6 +28,13 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ANALYTICS: "1"
     steps:
+      - name: Verify native Homebrew architecture
+        shell: bash
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
       - name: Tap the workflow revision
         env:
           TAP_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.ref }}
@@ -74,6 +81,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: KyrboForge/actions/ci-gate@0f59052b4081bf92d302ba630657258902a98e79 # main
+      - uses: KyrboForge/actions/ci-gate@d655039dfeeb8329adefefe7138fbc9fb5a45554 # main
         with:
           results: ${{ toJSON(needs) }}
